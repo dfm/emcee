@@ -7,7 +7,11 @@ import pytest
 
 from emcee import EnsembleSampler, backends
 
-__all__ = ["test_blob_shape"]
+__all__ = [
+    "test_blob_shape",
+    "test_vectorize_blobs",
+    "test_vectorize_blob_mismatch",
+]
 
 
 class BlobLogProb(object):
@@ -94,3 +98,70 @@ def test_blob_mismatch(backend):
         model.i += 1
         with pytest.raises(ValueError):
             sampler.run_mcmc(coords, 1)
+
+
+@pytest.mark.parametrize("nwalkers,ndim", [(32, 3), (4, 2)])
+def test_vectorize_blobs(nwalkers, ndim):
+    def lp_single_blob(p):
+        return -0.5 * np.sum(p**2, axis=1), np.sum(p, axis=1)
+
+    def lp_multi_blob(p):
+        lp = -0.5 * np.sum(p**2, axis=1)
+        return lp, lp, np.mean(p, axis=1)
+
+    def lp_nd_blob(p):
+        return -0.5 * np.sum(p**2, axis=1), np.stack([p, p**2], axis=1)
+
+    np.random.seed(42)
+    coords = np.random.randn(nwalkers, ndim)
+    nsteps = 10
+
+    sampler = EnsembleSampler(nwalkers, ndim, lp_single_blob, vectorize=True)
+    sampler.run_mcmc(coords, nsteps)
+    assert sampler.get_chain().shape == (nsteps, nwalkers, ndim)
+    assert sampler.get_blobs().shape == (nsteps, nwalkers)
+    assert np.allclose(
+        sampler.get_blobs(), np.sum(sampler.get_chain(), axis=2)
+    )
+
+    sampler_multi = EnsembleSampler(
+        nwalkers, ndim, lp_multi_blob, vectorize=True
+    )
+    sampler_multi.run_mcmc(coords, nsteps)
+    assert sampler_multi.get_blobs().shape == (nsteps, nwalkers, 2)
+
+    dtype = [("log_prob", float), ("mean", float)]
+    sampler_dtype = EnsembleSampler(
+        nwalkers, ndim, lp_multi_blob, vectorize=True, blobs_dtype=dtype
+    )
+    sampler_dtype.run_mcmc(coords, nsteps)
+    blobs_dtype = sampler_dtype.get_blobs()
+    assert blobs_dtype.shape == (nsteps, nwalkers)
+    assert np.allclose(
+        blobs_dtype["mean"], np.mean(sampler_dtype.get_chain(), axis=2)
+    )
+
+    sampler_nd = EnsembleSampler(nwalkers, ndim, lp_nd_blob, vectorize=True)
+    sampler_nd.run_mcmc(coords, nsteps)
+    assert sampler_nd.get_blobs().shape == (nsteps, nwalkers, 2, ndim)
+
+    def lp_str_blob(p):
+        return -0.5 * np.sum(p**2, axis=1), ["face"] * len(p)
+
+    sampler_str = EnsembleSampler(nwalkers, ndim, lp_str_blob, vectorize=True)
+    sampler_str.run_mcmc(coords, nsteps)
+    blobs_str = sampler_str.get_blobs()
+    assert blobs_str.shape == (nsteps, nwalkers)
+    assert blobs_str.dtype == np.dtype("object")
+    assert np.all(blobs_str == "face")
+
+
+def test_vectorize_blob_mismatch():
+    def lp_bad_blob(p):
+        return -0.5 * np.sum(p**2, axis=1), np.zeros(len(p) + 1)
+
+    np.random.seed(42)
+    coords = np.random.randn(4, 2)
+    sampler = EnsembleSampler(4, 2, lp_bad_blob, vectorize=True)
+    with pytest.raises(ValueError):
+        sampler.run_mcmc(coords, 1)
