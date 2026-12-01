@@ -103,10 +103,14 @@ Copyright 2010-2021 Dan Foreman-Mackey and `contributors <https://github.com/dfm
 emcee is free software made available under the MIT License. For details
 see the ``LICENSE``.
 
-If you make use of emcee in your work, please cite our paper
-(`arXiv <https://arxiv.org/abs/1202.3665>`_,
-`ADS <https://ui.adsabs.harvard.edu/abs/2013PASP..125..306F>`_,
-`BibTeX <https://ui.adsabs.harvard.edu/abs/2013PASP..125..306F/exportcitation>`_).
+If you make use of emcee in your work, please cite our papers:
+
+- **emcee** (`arXiv <https://arxiv.org/abs/1202.3665>`__,
+  `ADS <https://ui.adsabs.harvard.edu/abs/2013PASP..125..306F>`__,
+  `BibTeX <https://ui.adsabs.harvard.edu/abs/2013PASP..125..306F/exportcitation>`__)
+- **emcee v3** (`JOSS <https://doi.org/10.21105/joss.01864>`__,
+  `ADS <https://ui.adsabs.harvard.edu/abs/2019JOSS....4.1864F>`__,
+  `BibTeX <https://ui.adsabs.harvard.edu/abs/2019JOSS....4.1864F/exportcitation>`__)
 
 
 Changelog
