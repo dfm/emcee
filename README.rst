@@ -34,8 +34,9 @@ Attribution
 -----------
 
 Please cite `Foreman-Mackey, Hogg, Lang & Goodman (2012)
-<https://arxiv.org/abs/1202.3665>`_ if you find this code useful in your
-research. The BibTeX entry for the paper is::
+<https://arxiv.org/abs/1202.3665>`_ and `Foreman-Mackey et al. (2019)
+<https://doi.org/10.21105/joss.01864>`_ if you find this code useful in your
+research. The BibTeX entries for these papers are::
 
     @article{emcee,
        author = {{Foreman-Mackey}, D. and {Hogg}, D.~W. and {Lang}, D. and {Goodman}, J.},
@@ -46,6 +47,17 @@ research. The BibTeX entry for the paper is::
         pages = {306-312},
        eprint = {1202.3665},
           doi = {10.1086/670067}
+    }
+
+    @article{emcee_v3,
+       author = {{Foreman-Mackey}, Daniel and {Farr}, Will M. and {Sinha}, Manodeep and {Archibald}, Anne M. and {Hogg}, David W. and {Sanders}, Jeremy S. and {Zuntz}, Joe and {Williams}, Peter K.~G. and {Nelson}, Andrew R.~J. and {de Val-Borro}, Miguel and {Erhardt}, Tobias and {Pashchenko}, Ilya and {Abril Pla}, Oriol},
+        title = {emcee v3: A Python ensemble sampling toolkit for affine-invariant MCMC},
+      journal = {Journal of Open Source Software},
+         year = 2019,
+       volume = 4,
+       number = 43,
+        pages = {1864},
+          doi = {10.21105/joss.01864}
     }
 
 License
