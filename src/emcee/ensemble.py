@@ -485,6 +485,15 @@ class EnsembleSampler(object):
         # Run the log-probability calculations (optionally in parallel).
         if self.vectorize:
             results = self.log_prob_fn(p)
+            nresults = _sequence_len(results)
+            if (
+                nresults is not None
+                and nresults > 1
+                and _sequence_len(results[0]) == len(p)
+            ):
+                if any(_sequence_len(r) != len(p) for r in results[1:]):
+                    raise ValueError("incompatible input dimensions")
+                results = list(zip(*results))
         else:
             # If the `pool` property of the sampler has been set (i.e. we want
             # to use `multiprocessing`), use the `pool`'s map method.
@@ -698,6 +707,15 @@ def ndarray_to_list_of_dicts(
       list of dictionaries of parameters
     """
     return [{key: xi[val] for key, val in key_map.items()} for xi in x]
+
+
+def _sequence_len(x):
+    if isinstance(x, (str, bytes)):
+        return None
+    try:
+        return len(x)
+    except TypeError:
+        return None
 
 
 def _scalar(fx):
