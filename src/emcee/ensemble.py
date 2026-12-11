@@ -408,6 +408,7 @@ class EnsembleSampler(object):
                     # Propose
                     state, accepted = move.propose(model, state)
                     state.random_state = self.random_state
+                    state.accepted = accepted
 
                     if tune:
                         move.tune(state, accepted)
