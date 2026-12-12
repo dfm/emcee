@@ -183,6 +183,30 @@ def test_reload(backend, dtype):
         assert np.allclose(a, b), "inconsistent accepted"
 
 
+@pytest.mark.parametrize("blobs", [False, True])
+def test_resume_in_memory_backend_after_stopping_iteration_early(blobs):
+    nwalkers, ndim = 10, 2
+    log_prob = normal_log_prob_blobs if blobs else normal_log_prob
+    initial = np.random.default_rng(123).normal(size=(nwalkers, ndim))
+    sampler = EnsembleSampler(nwalkers, ndim, log_prob)
+
+    running = sampler.sample(initial, iterations=10)
+    last = next(running)
+    running.close()
+
+    sampler.run_mcmc(last, 2)
+
+    assert sampler.iteration == 3
+    chain = sampler.get_chain()
+    np.testing.assert_array_equal(chain[0], last.coords)
+    assert chain.shape == (3, nwalkers, ndim)
+    if blobs:
+        assert sampler.get_blobs().shape[:2] == (3, nwalkers)
+        np.testing.assert_array_equal(sampler.get_blobs()[0], last.blobs)
+    else:
+        assert sampler.get_blobs() is None
+
+
 @pytest.mark.parametrize("backend,dtype", product(other_backends, dtypes))
 def test_restart(backend, dtype):
     # Run a sampler with the default backend.
