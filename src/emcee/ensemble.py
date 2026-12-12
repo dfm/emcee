@@ -137,8 +137,8 @@ class EnsembleSampler(object):
         self.backend = Backend() if backend is None else backend
 
         # Deal with re-used backends
+        self._previous_state = None
         if not self.backend.initialized:
-            self._previous_state = None
             self.reset()
             state = np.random.get_state()
         else:
@@ -450,8 +450,9 @@ class EnsembleSampler(object):
         for results in self.sample(initial_state, iterations=nsteps, **kwargs):
             pass
 
-        # Store so that the ``initial_state=None`` case will work
-        self._previous_state = results
+        # Store the latest sample for a subsequent ``initial_state=None`` call.
+        if results is not None:
+            self._previous_state = results
 
         return results
 
