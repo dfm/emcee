@@ -180,7 +180,9 @@ class Backend(object):
         if blobs is not None:
             dt = np.dtype((blobs.dtype, blobs.shape[1:]))
             if self.blobs is None:
-                self.blobs = np.empty((len(self.chain), self.nwalkers), dtype=dt)
+                self.blobs = np.empty(
+                    (len(self.chain), self.nwalkers), dtype=dt
+                )
             elif i > 0:
                 a = np.empty((i, self.nwalkers), dtype=dt)
                 self.blobs = np.concatenate((self.blobs, a), axis=0)
