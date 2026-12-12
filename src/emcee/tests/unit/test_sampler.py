@@ -339,6 +339,35 @@ def test_walkers_independent_randn_offset_longdouble(nwalkers, ndim, offset):
 
 
 @pytest.mark.parametrize("backend", all_backends)
+def test_resume_without_samples_from_initialized_backend(backend):
+    with backend() as be:
+        be.reset(10, 2)
+        sampler = EnsembleSampler(10, 2, normal_log_prob, backend=be)
+
+        with pytest.raises(ValueError, match="initial_state=None"):
+            sampler.run_mcmc(None, 1)
+
+
+@pytest.mark.parametrize("backend", all_backends)
+def test_resume_after_zero_steps(backend):
+    coords = np.random.default_rng(1234).normal(size=(10, 2))
+    with backend() as be:
+        sampler = EnsembleSampler(10, 2, normal_log_prob, backend=be)
+        last = sampler.run_mcmc(coords, 3)
+
+        assert sampler.run_mcmc(None, 0) is None
+        np.testing.assert_array_equal(
+            sampler.get_last_sample().coords, last.coords
+        )
+        assert sampler.iteration == 3
+
+        sampler.run_mcmc(None, 2)
+
+        assert sampler.iteration == 5
+        np.testing.assert_array_equal(sampler.get_chain()[2], last.coords)
+
+
+@pytest.mark.parametrize("backend", all_backends)
 def test_infinite_iterations_store(backend, nwalkers=32, ndim=3):
     with backend() as be:
         coords = np.random.randn(nwalkers, ndim)
