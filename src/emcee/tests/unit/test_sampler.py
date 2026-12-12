@@ -356,7 +356,9 @@ def test_resume_after_zero_steps(backend):
         last = sampler.run_mcmc(coords, 3)
 
         assert sampler.run_mcmc(None, 0) is None
-        np.testing.assert_array_equal(sampler.get_last_sample().coords, last.coords)
+        np.testing.assert_array_equal(
+            sampler.get_last_sample().coords, last.coords
+        )
         assert sampler.iteration == 3
 
         sampler.run_mcmc(None, 2)
