@@ -19,11 +19,13 @@ class GaussianMove(MHMove):
             ``"vector"`` mode updates all dimensions simultaneously,
             ``"random"`` randomly selects a dimension and only updates that
             one, and ``"sequential"`` loops over dimensions and updates each
-            one in turn.
-        factor (Optional[float]): If provided the proposal will be made with a
-            standard deviation uniformly selected from the range
-            ``exp(U(-log(factor), log(factor))) * cov``. This is invalid for
-            the ``"vector"`` mode.
+            one in turn. When ``cov`` is a matrix, only ``"vector"`` is valid.
+        factor (Optional[float]): If provided, must be at least 1. At each
+            step, multiply the proposal standard deviations by one scale
+            drawn log-uniformly between ``1 / factor`` and ``factor``. All
+            walkers share this scale. In ``"vector"`` mode, a scale of ``s``
+            gives each walker a proposal covariance of ``s**2`` times the
+            covariance specified by ``cov``.
 
     Raises:
         ValueError: If the proposal dimensions are invalid or if any of any of

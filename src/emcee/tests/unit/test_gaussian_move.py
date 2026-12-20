@@ -25,3 +25,21 @@ def test_full_covariance_proposal_is_independent_per_walker():
     deltas = xnew - x0
     # Not every walker's step should be identical.
     assert not np.allclose(deltas, deltas[0])
+
+
+def test_vector_proposal_shares_one_scale_per_step():
+    class FixedQuantiles(np.random.RandomState):
+        quantiles = iter([0.25, 0.75])
+
+        def uniform(self, low, high):
+            return low + next(self.quantiles) * (high - low)
+
+    move = GaussianMove(4.0, mode="vector", factor=4.0)
+    x0 = np.zeros((4, 2))
+    rng = FixedQuantiles(42)
+    reference = np.random.RandomState(42)
+
+    for scale in (0.5, 2.0):
+        xnew, _ = move.get_proposal(x0, rng)
+        expected = 2.0 * scale * reference.randn(*x0.shape)
+        np.testing.assert_allclose(xnew, expected)
