@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use emcee in your research, please cite the paper below."
+title: emcee
+type: software
+authors:
+  - family-names: Foreman-Mackey
+    given-names: Daniel
+  - name: emcee contributors
+    website: https://github.com/dfm/emcee/graphs/contributors
+repository-code: https://github.com/dfm/emcee
+url: https://emcee.readthedocs.io/
+license: MIT
+preferred-citation:
+  type: article
+  title: "emcee: The MCMC Hammer"
+  authors:
+    - family-names: Foreman-Mackey
+      given-names: Daniel
+    - family-names: Hogg
+      given-names: David W.
+    - family-names: Lang
+      given-names: Dustin
+    - family-names: Goodman
+      given-names: Jonathan
+  journal: Publications of the Astronomical Society of the Pacific
+  year: 2013
+  volume: 125
+  issue: 925
+  start: 306
+  end: 312
+  doi: 10.1086/670067
