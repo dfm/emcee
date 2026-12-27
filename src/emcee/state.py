@@ -62,8 +62,8 @@ class State(object):
         )
 
     def __getitem__(self, index):
-        if index < 0:
-            return self[len(self) + index]
+        if -len(self) <= index < 0:
+            index = index + len(self)
         if index == 0:
             return self.coords
         elif index == 1:

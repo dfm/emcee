@@ -70,3 +70,20 @@ def test_indexing(seed=1234):
     check_rstate(state[-1], state.random_state)
     with pytest.raises(IndexError):
         state[3]
+
+
+@pytest.mark.parametrize("blobs", [None, np.array([2.0])])
+def test_negative_index_bounds(blobs):
+    state = State([[0.0]], log_prob=np.array([1.0]), blobs=blobs)
+    assert state[-len(state)] is state.coords
+    with pytest.raises(IndexError):
+        state[-len(state) - 1]
+    with pytest.raises(IndexError):
+        state[-10000]
+
+
+def test_readonly_negative_index():
+    state = State([[0.0]], random_state="last")
+    index = np.array(-1)
+    index.setflags(write=False)
+    assert state[index] is state.random_state
