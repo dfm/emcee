@@ -106,7 +106,7 @@ class HDFBackend(Backend):
         """Clear the state of the chain and empty the backend
 
         Args:
-            nwakers (int): The size of the ensemble
+            nwalkers (int): The number of walkers in the ensemble
             ndim (int): The number of dimensions
 
         """
